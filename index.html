@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>Chou Chou Ngủ Ngon 🌙</title>
+
+<style>
+  html, body {
+    margin: 0;
+    padding: 0;
+    height: 100%;
+    overflow: hidden;
+    background: radial-gradient(ellipse at bottom, #0b0c25 0%, #000 100%);
+    font-family: 'Poppins', sans-serif;
+    color: white;
+    touch-action: manipulation;
+  }
+
+  .moon {
+    position: absolute;
+    top: 40px;
+    right: 40px;
+    width: 70px;
+    height: 70px;
+    background: radial-gradient(circle at 30% 30%, #fffbe8, #f8e9b0 60%, transparent 70%);
+    border-radius: 50%;
+    box-shadow: 0 0 40px #f9e9a0;
+    opacity: 0.8;
+  }
+
+  /* Hộp quà mobile */
+  .gift {
+    position: absolute;
+    width: 65px;
+    height: 65px;
+    background-image: url('gift.png');
+    background-size: cover;
+    background-position: center;
+    cursor: pointer;
+    animation: floatGift 6s ease-in-out infinite;
+    transition: opacity 0.5s ease, transform 0.4s ease;
+  }
+
+  @keyframes floatGift {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-12px); }
+  }
+
+  .gift:active {
+    transform: scale(1.1);
+    filter: brightness(1.3);
+  }
+
+  /* Tim bay */
+  .heart {
+    position: absolute;
+    font-size: 24px;
+    animation: heartFly 1.5s ease-out forwards;
+    opacity: 0;
+  }
+
+  @keyframes heartFly {
+    0% { transform: translateY(0) scale(0.6); opacity: 1; }
+    100% { transform: translateY(-80px) scale(1.4); opacity: 0; }
+  }
+
+  /* Lời chúc mobile */
+  .message {
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    text-align: center;
+    font-size: 1.1em;
+    opacity: 0;
+    transition: opacity 1s;
+    max-width: 85%;
+    line-height: 1.55em;
+  }
+
+  .message.show { opacity: 1; }
+
+  /* Dòng ẩn */
+  .hidden-line {
+    position: absolute;
+    bottom: 15px;
+    width: 100%;
+    text-align: center;
+    font-size: 0.85em;
+    opacity: 0.4;
+    user-select: none;
+  }
+
+  /* Đom đóm */
+  .firefly {
+    position: absolute;
+    width: 4px;
+    height: 4px;
+    background: #fff9ae;
+    border-radius: 50%;
+    opacity: 0.8;
+    animation: float 8s ease-in-out infinite;
+    box-shadow: 0 0 6px 3px #fff9ae;
+  }
+
+  @keyframes float {
+    0% { transform: translateY(0) translateX(0); opacity: 0.8; }
+    50% { transform: translateY(-35px) translateX(25px); opacity: 0.4; }
+    100% { transform: translateY(0) translateX(0); opacity: 0.8; }
+  }
+
+  /* Nút nhạc mobile */
+  .music-btn {
+    position: absolute;
+    top: 15px;
+    left: 15px;
+    background: rgba(255,255,255,0.2);
+    border: none;
+    border-radius: 50%;
+    width: 45px;
+    height: 45px;
+    cursor: pointer;
+    color: white;
+    font-size: 1.3em;
+    backdrop-filter: blur(6px);
+    transition: background 0.3s;
+  }
+
+  .music-btn:active {
+    background: rgba(255,255,255,0.35);
+  }
+
+  /* Lá thư rơi mobile */
+  .phieu {
+    position: absolute;
+    top: -200px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 260px;
+    opacity: 0;
+    display: none;
+    animation: fallCenter 2s ease-out forwards;
+  }
+
+  @keyframes fallCenter {
+    0% {
+      opacity: 0;
+      transform: translateX(-50%) translateY(-150px) rotate(-8deg);
+    }
+    40% {
+      opacity: 1;
+      transform: translateX(-50%) translateY(45vh) rotate(4deg);
+    }
+    70% {
+      transform: translateX(-50%) translateY(42vh) rotate(-3deg);
+    }
+    100% {
+      opacity: 1;
+      transform: translateX(-50%) translateY(45vh) rotate(0deg);
+    }
+  }
+
+  /* Điều chỉnh cho màn nhỏ hơn 380px */
+  @media (max-width: 380px) {
+    .gift { width: 55px; height: 55px; }
+    .phieu { width: 230px; }
+    .message { font-size: 1em; }
+  }
+</style>
+</head>
+
+<body>
+
+<div class="moon"></div>
+
+<!-- 5 hộp quà -->
+<div class="gift" style="top:65%; left:10%;"></div>
+<div class="gift" style="top:40%; left:35%;"></div>
+<div class="gift" style="top:72%; left:55%;"></div>
+<div class="gift" style="top:33%; left:70%;"></div>
+<div class="gift" style="top:55%; left:82%;"></div>
+
+<!-- Lời chúc -->
+<div class="message" id="message"></div>
+
+<!-- Dòng chữ ẩn -->
+<div class="hidden-line">Nếu chị đọc được dòng này thì em mong là dù hiện tại hay tương lai chị vẫn luôn vui vẻ và hạnh phúc🌷</div>
+
+<!-- Âm thanh -->
+<audio id="loveAudio" src="love.mp3" loop></audio>
+
+<!-- Nút nhạc -->
+<button class="music-btn" id="musicToggle">🎵</button>
+
+<!-- Ảnh phiếu -->
+<img id="phieu" class="phieu" src="phieu.png">
+
+<script>
+const gifts = document.querySelectorAll('.gift');
+const message = document.getElementById('message');
+const audio = document.getElementById('loveAudio');
+const musicToggle = document.getElementById('musicToggle');
+const phieu = document.getElementById('phieu');
+
+const messages = [
+  "Chúc embe ngủ ngoan, để mai đi làm hong mệt mỏi nha ☁️",
+  "You're special to me 💖✨",
+  "Dù cho có chuyện gì xảy ra thì em vẫn sẽ luôn có mặt khi chị cần 💫",
+  "Nếu hôm nay mệt thì để ngta ôm embe ngủ nhaa 💤",
+  "Embe vừa tốt bụng cũng rất giỏi cho nên hong được tự ti 🤍"
+];
+
+let musicPlaying = false;
+let openedGifts = 0;
+
+/* Mobile-friendly toggle */
+musicToggle.addEventListener('click', () => {
+  if (musicPlaying) {
+    audio.pause();
+    musicToggle.textContent = "🔇";
+  } else {
+    audio.play();
+    musicToggle.textContent = "🎵";
+  }
+  musicPlaying = !musicPlaying;
+});
+
+/* Hỗ trợ touch + click mở hộp quà */
+gifts.forEach((gift, i) => {
+  gift.addEventListener('touchstart', handleGift(i));
+  gift.addEventListener('click', handleGift(i));
+});
+
+function handleGift(i) {
+  return function (e) {
+    e.preventDefault();
+
+    const gift = gifts[i];
+
+    // Tim bay
+    const heart = document.createElement('div');
+    heart.className = 'heart';
+    heart.innerHTML = '💗';
+    heart.style.left = (gift.offsetLeft + 20) + 'px';
+    heart.style.top = (gift.offsetTop - 10) + 'px';
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 1500);
+
+    // Hộp biến mất
+    gift.style.opacity = 0;
+    gift.style.pointerEvents = "none";
+
+    openedGifts++;
+
+    // Hiện lời chúc
+    message.textContent = messages[i];
+    message.classList.add('show');
+
+    // Khi mở đủ → phiếu rơi
+    if (openedGifts === 5) {
+      setTimeout(() => {
+        phieu.style.display = "block";
+      }, 800);
+    }
+  };
+}
+
+/* Tự phát nhạc khi load trang */
+window.addEventListener('load', () => {
+  audio.volume = 1;
+  audio.play().then(() => {
+    musicPlaying = true;
+    musicToggle.textContent = "🎵";
+  }).catch(() => {
+    // Nếu bị chặn autoplay -> chờ người dùng chạm lần đầu
+    const resumeAudio = () => {
+      audio.play();
+      musicPlaying = true;
+      musicToggle.textContent = "🎵";
+      document.removeEventListener('touchstart', resumeAudio);
+      document.removeEventListener('click', resumeAudio);
+    };
+    document.addEventListener('touchstart', resumeAudio);
+    document.addEventListener('click', resumeAudio);
+  });
+});
+
+/* Đom đóm */
+for(let i=0; i<20; i++){
+  const f = document.createElement('div');
+  f.classList.add('firefly');
+  f.style.top = Math.random()*100 + '%';
+  f.style.left = Math.random()*100 + '%';
+  f.style.animationDelay = (Math.random()*10)+'s';
+  document.body.appendChild(f);
+}
+</script>
+
+</body>
+</html>
